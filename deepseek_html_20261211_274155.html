@@ -1,0 +1,1372 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>ĐỘI NARUTO CHAT</title>
+  <style>
+    /* ---------- RESET & GLOBAL ---------- */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+    body {
+      background: #f0f2f5;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    #root {
+      width: 100%;
+      height: 100%;
+      max-width: 1400px;
+      max-height: 900px;
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
+      display: flex;
+      overflow: hidden;
+      margin: 16px;
+    }
+    /* ---------- AUTH SCREEN ---------- */
+    .auth-screen {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(145deg, #ffffff 0%, #f7f9fc 100%);
+      padding: 24px;
+      text-align: center;
+    }
+    .auth-screen h1 {
+      font-size: 2.4rem;
+      font-weight: 800;
+      color: #1a1a2e;
+      margin-bottom: 8px;
+      letter-spacing: -0.5px;
+    }
+    .auth-screen h1 span {
+      color: #ff6b35;
+    }
+    .auth-screen p {
+      color: #65676b;
+      margin-bottom: 32px;
+      font-size: 1rem;
+    }
+    .auth-card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 32px 28px;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.06);
+      width: 100%;
+      max-width: 400px;
+      border: 1px solid #e4e6eb;
+    }
+    .btn-google {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      width: 100%;
+      padding: 14px;
+      background: #fff;
+      border: 1.5px solid #dadce0;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 600;
+      color: #3c4043;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      margin-bottom: 20px;
+    }
+    .btn-google:hover {
+      background: #f8f9fa;
+      border-color: #c6c9cc;
+    }
+    .btn-google img {
+      width: 22px;
+      height: 22px;
+    }
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: #8a8d91;
+      font-size: 0.85rem;
+      margin: 16px 0;
+    }
+    .divider::before,
+    .divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: #e4e6eb;
+    }
+    .input-group {
+      width: 100%;
+      margin-bottom: 12px;
+    }
+    .input-group input {
+      width: 100%;
+      padding: 13px 16px;
+      border: 1.5px solid #e4e6eb;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      background: #f7f9fc;
+      transition: border-color 0.2s;
+      outline: none;
+    }
+    .input-group input:focus {
+      border-color: #0084ff;
+      background: #fff;
+    }
+    .btn-email {
+      width: 100%;
+      padding: 13px;
+      background: #0084ff;
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+      margin-top: 4px;
+    }
+    .btn-email:hover {
+      background: #0073e0;
+    }
+    .error-msg {
+      color: #e41e3f;
+      font-size: 0.85rem;
+      margin-top: 12px;
+      min-height: 20px;
+      text-align: center;
+    }
+    /* ---------- MAIN CHAT LAYOUT ---------- */
+    .chat-container {
+      display: flex;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+    /* ---------- SIDEBAR ---------- */
+    .sidebar {
+      width: 320px;
+      min-width: 320px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      background: #fff;
+      border-right: 1px solid #e4e6eb;
+    }
+    .sidebar-header {
+      padding: 16px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #e4e6eb;
+      flex-shrink: 0;
+    }
+    .sidebar-header .brand {
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: #1a1a2e;
+    }
+    .sidebar-header .brand span {
+      color: #ff6b35;
+    }
+    .btn-logout {
+      background: none;
+      border: none;
+      color: #0084ff;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 6px 10px;
+      border-radius: 8px;
+      transition: background 0.15s;
+    }
+    .btn-logout:hover {
+      background: #e7f3ff;
+    }
+    .user-profile {
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid #e4e6eb;
+      flex-shrink: 0;
+    }
+    .user-profile img {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #e4e6eb;
+    }
+    .user-profile .info {
+      flex: 1;
+      overflow: hidden;
+    }
+    .user-profile .info .name {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: #1a1a2e;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .user-profile .info .email {
+      font-size: 0.75rem;
+      color: #65676b;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .conversation-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px 0;
+    }
+    .conv-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 18px;
+      cursor: pointer;
+      transition: background 0.12s;
+      position: relative;
+      border-left: 3px solid transparent;
+    }
+    .conv-item:hover {
+      background: #f0f2f5;
+    }
+    .conv-item.active {
+      background: #e7f3ff;
+      border-left-color: #0084ff;
+    }
+    .conv-item .avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #e4e6eb;
+      flex-shrink: 0;
+    }
+    .conv-item .avatar.group-avatar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #ff6b35, #f7c948);
+      color: #fff;
+      font-weight: 800;
+      font-size: 1.2rem;
+      border-radius: 50%;
+    }
+    .conv-item .conv-info {
+      flex: 1;
+      overflow: hidden;
+    }
+    .conv-item .conv-info .conv-name {
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: #1a1a2e;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .conv-item .conv-info .conv-preview {
+      font-size: 0.78rem;
+      color: #65676b;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .unread-dot {
+      width: 12px;
+      height: 12px;
+      background: #e41e3f;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: none;
+    }
+    .unread-dot.show {
+      display: block;
+    }
+    /* ---------- CHAT AREA ---------- */
+    .chat-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background: #f7f9fc;
+      min-width: 0;
+    }
+    .chat-header {
+      padding: 14px 24px;
+      background: #fff;
+      border-bottom: 1px solid #e4e6eb;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-shrink: 0;
+      min-height: 64px;
+    }
+    .chat-header .chat-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #e4e6eb;
+      flex-shrink: 0;
+    }
+    .chat-header .chat-avatar.group-avatar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #ff6b35, #f7c948);
+      color: #fff;
+      font-weight: 800;
+      font-size: 1rem;
+      border-radius: 50%;
+    }
+    .chat-header .chat-title {
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: #1a1a2e;
+    }
+    .chat-header .chat-sub {
+      font-size: 0.78rem;
+      color: #65676b;
+    }
+    .btn-notify {
+      margin-left: auto;
+      padding: 8px 16px;
+      background: #fff;
+      border: 1.5px solid #0084ff;
+      color: #0084ff;
+      border-radius: 20px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+    .btn-notify:hover {
+      background: #e7f3ff;
+    }
+    .btn-notify.enabled {
+      background: #0084ff;
+      color: #fff;
+      border-color: #0084ff;
+    }
+    .messages-container {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      scroll-behavior: smooth;
+    }
+    .message-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      max-width: 75%;
+      margin-bottom: 4px;
+    }
+    .message-row.mine {
+      align-self: flex-end;
+      flex-direction: row-reverse;
+    }
+    .message-row.theirs {
+      align-self: flex-start;
+    }
+    .message-row .msg-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #e4e6eb;
+      flex-shrink: 0;
+      margin-bottom: 2px;
+    }
+    .message-bubble {
+      padding: 9px 14px;
+      border-radius: 18px;
+      font-size: 0.92rem;
+      line-height: 1.4;
+      word-break: break-word;
+      max-width: 100%;
+      position: relative;
+    }
+    .message-row.mine .message-bubble {
+      background: #0084ff;
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+    .message-row.theirs .message-bubble {
+      background: #e4e6eb;
+      color: #1a1a2e;
+      border-bottom-left-radius: 4px;
+    }
+    .msg-meta {
+      font-size: 0.68rem;
+      color: #8a8d91;
+      margin-bottom: 2px;
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .message-row.mine .msg-meta {
+      justify-content: flex-end;
+    }
+    .message-row .msg-content-wrapper {
+      display: flex;
+      flex-direction: column;
+      max-width: 100%;
+    }
+    .message-row.mine .msg-content-wrapper {
+      align-items: flex-end;
+    }
+    .message-row.theirs .msg-content-wrapper {
+      align-items: flex-start;
+    }
+    .msg-sender-name {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: #65676b;
+      margin-bottom: 2px;
+      padding-left: 4px;
+    }
+    .empty-chat {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #8a8d91;
+      font-size: 0.95rem;
+      gap: 8px;
+    }
+    .empty-chat .icon {
+      font-size: 3rem;
+      opacity: 0.4;
+    }
+    .chat-input-area {
+      padding: 14px 24px;
+      background: #fff;
+      border-top: 1px solid #e4e6eb;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+    .chat-input-area input {
+      flex: 1;
+      padding: 12px 18px;
+      border: 1.5px solid #e4e6eb;
+      border-radius: 24px;
+      font-size: 0.95rem;
+      background: #f7f9fc;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .chat-input-area input:focus {
+      border-color: #0084ff;
+      background: #fff;
+    }
+    .btn-send {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: #0084ff;
+      color: #fff;
+      border: none;
+      font-size: 1.2rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s;
+      flex-shrink: 0;
+    }
+    .btn-send:hover {
+      background: #0073e0;
+    }
+    .btn-send:disabled {
+      background: #b0c4de;
+      cursor: not-allowed;
+    }
+    /* ---------- RESPONSIVE ---------- */
+    @media (max-width: 768px) {
+      #root {
+        margin: 0;
+        border-radius: 0;
+        max-height: 100vh;
+      }
+      .sidebar {
+        width: 260px;
+        min-width: 260px;
+      }
+      .chat-header .btn-notify {
+        font-size: 0.7rem;
+        padding: 6px 10px;
+      }
+      .message-row {
+        max-width: 88%;
+      }
+    }
+    @media (max-width: 600px) {
+      .chat-container {
+        flex-direction: column;
+      }
+      .sidebar {
+        width: 100%;
+        min-width: unset;
+        height: 45vh;
+        border-right: none;
+        border-bottom: 1px solid #e4e6eb;
+      }
+      .chat-area {
+        height: 55vh;
+      }
+      .conversation-list {
+        max-height: 200px;
+      }
+    }
+    /* scrollbar styling */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #c6c9cc;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #a8abae;
+    }
+  </style>
+</head>
+<body>
+  <div id="root">
+    <!-- AUTH SCREEN -->
+    <div id="authScreen" class="auth-screen">
+      <h1>ĐỘI <span>NARUTO</span> CHAT</h1>
+      <p>Kết nối đội nhóm – Nhắn tin tức thì</p>
+      <div class="auth-card">
+        <button id="btnGoogleLogin" class="btn-google">
+          <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" />
+          Đăng nhập với Google
+        </button>
+        <div class="divider">hoặc đăng nhập bằng email</div>
+        <div class="input-group">
+          <input id="emailInput" type="email" placeholder="Email" autocomplete="email" />
+        </div>
+        <div class="input-group">
+          <input id="passwordInput" type="password" placeholder="Mật khẩu" autocomplete="current-password" />
+        </div>
+        <button id="btnEmailLogin" class="btn-email">Đăng nhập / Đăng ký</button>
+        <div id="authError" class="error-msg"></div>
+      </div>
+    </div>
+
+    <!-- CHAT CONTAINER -->
+    <div id="chatContainer" class="chat-container" style="display: none;">
+      <!-- SIDEBAR -->
+      <div class="sidebar">
+        <div class="sidebar-header">
+          <div class="brand">ĐỘI <span>NARUTO</span></div>
+          <button id="btnLogout" class="btn-logout">Đăng xuất</button>
+        </div>
+        <div class="user-profile" id="userProfile">
+          <img id="profileAvatar" src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/default-avatar.png" alt="avatar" />
+          <div class="info">
+            <div class="name" id="profileName">Người dùng</div>
+            <div class="email" id="profileEmail">email@example.com</div>
+          </div>
+        </div>
+        <div class="conversation-list" id="conversationList">
+          <!-- Items rendered by JS -->
+        </div>
+      </div>
+      <!-- CHAT AREA -->
+      <div class="chat-area">
+        <div class="chat-header" id="chatHeader">
+          <div class="chat-avatar group-avatar" id="chatAvatarGroup">N</div>
+          <img id="chatAvatarImg" class="chat-avatar" src="" alt="" style="display: none;" />
+          <div>
+            <div class="chat-title" id="chatTitle">Phòng Chat Chung</div>
+            <div class="chat-sub" id="chatSub">Đội Naruto</div>
+          </div>
+          <button id="btnEnableNotify" class="btn-notify">🔔 Bật thông báo</button>
+        </div>
+        <div class="messages-container" id="messagesContainer">
+          <div class="empty-chat" id="emptyChat">
+            <div class="icon">💬</div>
+            <div>Chọn một cuộc trò chuyện để bắt đầu</div>
+          </div>
+        </div>
+        <div class="chat-input-area" id="chatInputArea">
+          <input id="messageInput" type="text" placeholder="Nhập tin nhắn..." autocomplete="off" disabled />
+          <button id="btnSend" class="btn-send" disabled>➤</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    // ============================================================
+    // FIREBASE IMPORTS
+    // ============================================================
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js';
+    import {
+      getAuth,
+      onAuthStateChanged,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      signOut,
+      updateProfile
+    } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js';
+    import {
+      getFirestore,
+      collection,
+      doc,
+      setDoc,
+      getDoc,
+      getDocs,
+      query,
+      where,
+      orderBy,
+      onSnapshot,
+      serverTimestamp,
+      addDoc,
+      updateDoc,
+      limit
+    } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js';
+
+    // ============================================================
+    // FIREBASE CONFIG
+    // ============================================================
+    const firebaseConfig = {
+      apiKey: "AIzaSyC-iVztmzqPGmKC69j8ImAE3dYiUeY4Hvs",
+      authDomain: "naruto-team-9c622.firebaseapp.com",
+      projectId: "naruto-team-9c622",
+      storageBucket: "naruto-team-9c622.firebasestorage.app",
+      messagingSenderId: "1064037399922",
+      appId: "1:1064037399922:web:9c5bce563b7282e49d31eb",
+      measurementId: "G-TJVXBY44D5"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    // ============================================================
+    // GLOBAL STATE
+    // ============================================================
+    let currentUser = null;
+    let currentUserData = null;
+    let currentConversation = { type: 'group', id: 'group', name: 'Phòng Chat Chung', otherUid: null };
+    let messagesUnsubscribe = null;
+    let usersUnsubscribe = null;
+    let conversationsUnread = {};
+    let isSending = false;
+    let audioCtx = null;
+    let notificationPermissionGranted = false;
+    let activeUsers = [];
+    let lastMessageCache = {};
+    let unreadCounts = {};
+    let titleInterval = null;
+
+    // DOM refs
+    const authScreen = document.getElementById('authScreen');
+    const chatContainer = document.getElementById('chatContainer');
+    const btnGoogleLogin = document.getElementById('btnGoogleLogin');
+    const btnEmailLogin = document.getElementById('btnEmailLogin');
+    const emailInput = document.getElementById('emailInput');
+    const passwordInput = document.getElementById('passwordInput');
+    const authError = document.getElementById('authError');
+    const btnLogout = document.getElementById('btnLogout');
+    const profileAvatar = document.getElementById('profileAvatar');
+    const profileName = document.getElementById('profileName');
+    const profileEmail = document.getElementById('profileEmail');
+    const conversationList = document.getElementById('conversationList');
+    const messagesContainer = document.getElementById('messagesContainer');
+    const emptyChat = document.getElementById('emptyChat');
+    const messageInput = document.getElementById('messageInput');
+    const btnSend = document.getElementById('btnSend');
+    const chatTitle = document.getElementById('chatTitle');
+    const chatSub = document.getElementById('chatSub');
+    const chatAvatarGroup = document.getElementById('chatAvatarGroup');
+    const chatAvatarImg = document.getElementById('chatAvatarImg');
+    const btnEnableNotify = document.getElementById('btnEnableNotify');
+
+    // ============================================================
+    // HELPER: AUDIO NOTIFICATION
+    // ============================================================
+    function playNotificationSound() {
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(880, now);
+        osc.frequency.exponentialRampToValueAtTime(1320, now + 0.08);
+        gain.gain.setValueAtTime(0.15, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.3);
+      } catch (e) {
+        // ignore audio errors
+      }
+    }
+
+    // ============================================================
+    // HELPER: NOTIFICATION API
+    // ============================================================
+    function updateNotifyButton() {
+      if (!('Notification' in window)) {
+        btnEnableNotify.style.display = 'none';
+        return;
+      }
+      if (Notification.permission === 'granted') {
+        notificationPermissionGranted = true;
+        btnEnableNotify.textContent = '🔔 Đã bật thông báo';
+        btnEnableNotify.classList.add('enabled');
+        btnEnableNotify.disabled = true;
+      } else if (Notification.permission === 'denied') {
+        btnEnableNotify.textContent = '🔕 Thông báo bị chặn';
+        btnEnableNotify.classList.remove('enabled');
+        btnEnableNotify.disabled = true;
+      } else {
+        btnEnableNotify.textContent = '🔔 Bật thông báo';
+        btnEnableNotify.classList.remove('enabled');
+        btnEnableNotify.disabled = false;
+      }
+    }
+
+    btnEnableNotify.addEventListener('click', async () => {
+      if (!('Notification' in window)) {
+        alert('Trình duyệt của bạn không hỗ trợ thông báo.');
+        return;
+      }
+      try {
+        const perm = await Notification.requestPermission();
+        if (perm === 'granted') {
+          notificationPermissionGranted = true;
+          updateNotifyButton();
+          new Notification('ĐỘI NARUTO CHAT', { body: 'Thông báo đã được bật thành công!', icon: 'https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg' });
+        } else {
+          updateNotifyButton();
+        }
+      } catch (e) {
+        // ignore
+      }
+    });
+
+    function showDesktopNotification(title, body, iconUrl) {
+      if (notificationPermissionGranted && document.hidden) {
+        try {
+          new Notification(title, { body, icon: iconUrl || undefined, tag: 'naruto-chat' });
+        } catch (e) {
+          // ignore
+        }
+      }
+    }
+
+    // ============================================================
+    // HELPER: UNREAD TITLE
+    // ============================================================
+    function updateTitle() {
+      let totalUnread = 0;
+      for (const k in unreadCounts) {
+        totalUnread += unreadCounts[k] || 0;
+      }
+      if (totalUnread > 0) {
+        document.title = `(${totalUnread}) Tin nhắn mới - ĐỘI NARUTO`;
+      } else {
+        document.title = 'ĐỘI NARUTO CHAT';
+      }
+    }
+
+    // ============================================================
+    // HELPER: FORMAT TIME
+    // ============================================================
+    function formatTime(timestamp) {
+      if (!timestamp) return '';
+      const date = timestamp.toDate ? timestamp.toDate() : new Date(timestamp);
+      const now = new Date();
+      const diffMs = now - date;
+      const diffMins = Math.floor(diffMs / 60000);
+      if (diffMins < 1) return 'Vừa xong';
+      if (diffMins < 60) return `${diffMins} phút trước`;
+      const hours = date.getHours().toString().padStart(2, '0');
+      const mins = date.getMinutes().toString().padStart(2, '0');
+      if (date.toDateString() === now.toDateString()) {
+        return `${hours}:${mins}`;
+      }
+      const day = date.getDate().toString().padStart(2, '0');
+      const month = (date.getMonth() + 1).toString().padStart(2, '0');
+      return `${hours}:${mins} ${day}/${month}`;
+    }
+
+    // ============================================================
+    // AUTH: GOOGLE LOGIN
+    // ============================================================
+    btnGoogleLogin.addEventListener('click', async () => {
+      authError.textContent = '';
+      const provider = new GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: 'select_account' });
+      try {
+        await signInWithPopup(auth, provider);
+      } catch (err) {
+        switch (err.code) {
+          case 'auth/popup-closed-by-user':
+            authError.textContent = 'Bạn đã đóng cửa sổ đăng nhập. Vui lòng thử lại.';
+            break;
+          case 'auth/cancelled-popup-request':
+            authError.textContent = 'Yêu cầu đăng nhập đã bị hủy.';
+            break;
+          case 'auth/network-request-failed':
+            authError.textContent = 'Lỗi mạng. Vui lòng kiểm tra kết nối và thử lại.';
+            break;
+          case 'auth/popup-blocked':
+            authError.textContent = 'Trình duyệt đã chặn popup. Hãy cho phép popup và thử lại.';
+            break;
+          default:
+            authError.textContent = 'Đăng nhập thất bại: ' + (err.message || 'Lỗi không xác định.');
+        }
+      }
+    });
+
+    // ============================================================
+    // AUTH: EMAIL LOGIN / REGISTER
+    // ============================================================
+    btnEmailLogin.addEventListener('click', async () => {
+      authError.textContent = '';
+      const email = emailInput.value.trim();
+      const password = passwordInput.value;
+      if (!email || !password) {
+        authError.textContent = 'Vui lòng nhập đầy đủ email và mật khẩu.';
+        return;
+      }
+      if (password.length < 6) {
+        authError.textContent = 'Mật khẩu phải có ít nhất 6 ký tự.';
+        return;
+      }
+      btnEmailLogin.disabled = true;
+      try {
+        try {
+          await signInWithEmailAndPassword(auth, email, password);
+        } catch (err) {
+          if (err.code === 'auth/user-not-found' || err.code === 'auth/invalid-credential') {
+            await createUserWithEmailAndPassword(auth, email, password);
+          } else {
+            throw err;
+          }
+        }
+      } catch (err) {
+        switch (err.code) {
+          case 'auth/wrong-password':
+            authError.textContent = 'Mật khẩu không đúng. Vui lòng thử lại.';
+            break;
+          case 'auth/invalid-email':
+            authError.textContent = 'Địa chỉ email không hợp lệ.';
+            break;
+          case 'auth/email-already-in-use':
+            authError.textContent = 'Email này đã được đăng ký. Hãy đăng nhập.';
+            break;
+          case 'auth/weak-password':
+            authError.textContent = 'Mật khẩu quá yếu. Vui lòng chọn mật khẩu mạnh hơn.';
+            break;
+          case 'auth/network-request-failed':
+            authError.textContent = 'Lỗi mạng. Vui lòng kiểm tra kết nối.';
+            break;
+          case 'auth/too-many-requests':
+            authError.textContent = 'Quá nhiều lần thử. Vui lòng đợi một lát rồi thử lại.';
+            break;
+          default:
+            authError.textContent = 'Lỗi: ' + (err.message || 'Không xác định.');
+        }
+      } finally {
+        btnEmailLogin.disabled = false;
+      }
+    });
+
+    // ============================================================
+    // AUTH: LOGOUT
+    // ============================================================
+    btnLogout.addEventListener('click', async () => {
+      try {
+        if (currentUser) {
+          await updateDoc(doc(db, 'users', currentUser.uid), {
+            lastSeen: serverTimestamp()
+          }).catch(() => {});
+        }
+        await signOut(auth);
+      } catch (e) {
+        // ignore
+      }
+    });
+
+    // ============================================================
+    // AUTH STATE OBSERVER
+    // ============================================================
+    onAuthStateChanged(auth, async (user) => {
+      if (user) {
+        currentUser = user;
+        // Save/update user profile
+        const userRef = doc(db, 'users', user.uid);
+        const userSnap = await getDoc(userRef);
+        const userData = {
+          uid: user.uid,
+          displayName: user.displayName || user.email?.split('@')[0] || 'Người dùng',
+          email: user.email || '',
+          photoURL: user.photoURL || '',
+          lastSeen: serverTimestamp()
+        };
+        if (!userSnap.exists()) {
+          await setDoc(userRef, userData);
+        } else {
+          await updateDoc(userRef, { lastSeen: serverTimestamp() });
+        }
+        // Refresh user data
+        const freshSnap = await getDoc(userRef);
+        currentUserData = freshSnap.data();
+        // Update UI
+        profileAvatar.src = currentUserData.photoURL || 'https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/default-avatar.png';
+        profileName.textContent = currentUserData.displayName;
+        profileEmail.textContent = currentUserData.email;
+        // Show chat, hide auth
+        authScreen.style.display = 'none';
+        chatContainer.style.display = 'flex';
+        // Setup realtime listeners
+        setupUsersListener();
+        setupGroupConversation();
+        updateNotifyButton();
+        // Auto-select group conversation
+        selectConversation('group', 'group', 'Phòng Chat Chung', null);
+      } else {
+        // Logged out
+        currentUser = null;
+        currentUserData = null;
+        if (messagesUnsubscribe) { messagesUnsubscribe(); messagesUnsubscribe = null; }
+        if (usersUnsubscribe) { usersUnsubscribe(); usersUnsubscribe = null; }
+        if (titleInterval) { clearInterval(titleInterval); titleInterval = null; }
+        unreadCounts = {};
+        activeUsers = [];
+        lastMessageCache = {};
+        document.title = 'ĐỘI NARUTO CHAT';
+        chatContainer.style.display = 'none';
+        authScreen.style.display = 'flex';
+        emailInput.value = '';
+        passwordInput.value = '';
+        authError.textContent = '';
+        conversationList.innerHTML = '';
+        messagesContainer.innerHTML = '<div class="empty-chat"><div class="icon">💬</div><div>Chọn một cuộc trò chuyện để bắt đầu</div></div>';
+        messageInput.disabled = true;
+        btnSend.disabled = true;
+      }
+    });
+
+    // ============================================================
+    // USERS LISTENER (REALTIME)
+    // ============================================================
+    function setupUsersListener() {
+      if (usersUnsubscribe) usersUnsubscribe();
+      const usersRef = collection(db, 'users');
+      const q = query(usersRef, orderBy('lastSeen', 'desc'));
+      usersUnsubscribe = onSnapshot(q, (snapshot) => {
+        activeUsers = [];
+        snapshot.forEach((doc) => {
+          const data = doc.data();
+          if (data.uid && data.uid !== currentUser?.uid) {
+            activeUsers.push(data);
+          }
+        });
+        renderConversationList();
+      }, (error) => {
+        console.warn('Users listener error:', error);
+      });
+    }
+
+    // ============================================================
+    // GROUP CONVERSATION
+    // ============================================================
+    function setupGroupConversation() {
+      // Listen to group messages for unread count and preview
+      const groupMessagesRef = collection(db, 'messages');
+      const groupQuery = query(groupMessagesRef, where('conversationId', '==', 'group'), orderBy('createdAt', 'desc'), limit(1));
+      onSnapshot(groupQuery, (snapshot) => {
+        if (!snapshot.empty) {
+          const msg = snapshot.docs[0].data();
+          lastMessageCache['group'] = msg;
+          if (msg.senderId !== currentUser?.uid && currentConversation.id !== 'group') {
+            if (!unreadCounts['group']) unreadCounts['group'] = 0;
+            unreadCounts['group']++;
+            playNotificationSound();
+            updateTitle();
+            renderConversationList();
+            showDesktopNotification('Phòng Chat Chung', `${msg.senderName || 'Ai đó'}: ${msg.text}`, msg.senderAvatar);
+          }
+        }
+        renderConversationList();
+      });
+    }
+
+    // ============================================================
+    // SELECT CONVERSATION
+    // ============================================================
+    function selectConversation(type, id, name, otherUid, photoURL) {
+      // Clear unread for this conversation
+      if (unreadCounts[id]) {
+        unreadCounts[id] = 0;
+        updateTitle();
+        renderConversationList();
+      }
+      currentConversation = { type, id, name, otherUid };
+      // Update header
+      chatTitle.textContent = name;
+      if (type === 'group') {
+        chatSub.textContent = 'Đội Naruto';
+        chatAvatarGroup.style.display = 'flex';
+        chatAvatarImg.style.display = 'none';
+        chatAvatarGroup.textContent = 'N';
+      } else {
+        chatSub.textContent = 'Nhắn tin riêng';
+        chatAvatarGroup.style.display = 'none';
+        chatAvatarImg.style.display = 'block';
+        chatAvatarImg.src = photoURL || 'https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/default-avatar.png';
+      }
+      // Enable input
+      messageInput.disabled = false;
+      btnSend.disabled = false;
+      messageInput.focus();
+      // Load messages
+      loadMessages(type, id);
+      // Highlight sidebar
+      renderConversationList();
+    }
+
+    // ============================================================
+    // LOAD MESSAGES (REALTIME)
+    // ============================================================
+    function loadMessages(type, id) {
+      if (messagesUnsubscribe) { messagesUnsubscribe(); messagesUnsubscribe = null; }
+      messagesContainer.innerHTML = '';
+      const messagesRef = collection(db, 'messages');
+      let q;
+      if (type === 'group') {
+        q = query(messagesRef, where('conversationId', '==', 'group'), orderBy('createdAt', 'asc'));
+      } else {
+        q = query(messagesRef, where('conversationId', '==', id), orderBy('createdAt', 'asc'));
+      }
+      messagesUnsubscribe = onSnapshot(q, (snapshot) => {
+        const messages = [];
+        snapshot.forEach((doc) => {
+          messages.push({ id: doc.id, ...doc.data() });
+        });
+        renderMessages(messages);
+        // Auto-scroll
+        setTimeout(() => {
+          messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }, 60);
+        // Mark as read if this is the active conversation
+        if (messages.length > 0 && currentConversation.id === id) {
+          if (unreadCounts[id]) {
+            unreadCounts[id] = 0;
+            updateTitle();
+            renderConversationList();
+          }
+        }
+      }, (error) => {
+        console.warn('Messages listener error:', error);
+      });
+    }
+
+    // ============================================================
+    // RENDER MESSAGES
+    // ============================================================
+    function renderMessages(messages) {
+      if (!messages.length) {
+        messagesContainer.innerHTML = '<div class="empty-chat"><div class="icon">💬</div><div>Chưa có tin nhắn nào. Hãy bắt đầu cuộc trò chuyện!</div></div>';
+        return;
+      }
+      let html = '';
+      messages.forEach((msg) => {
+        const isMine = msg.senderId === currentUser?.uid;
+        const timeStr = formatTime(msg.createdAt);
+        const avatar = msg.senderAvatar || 'https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/default-avatar.png';
+        if (isMine) {
+          html += `
+            <div class="message-row mine">
+              <div class="msg-content-wrapper">
+                <div class="msg-meta">${timeStr}</div>
+                <div class="message-bubble">${escapeHtml(msg.text)}</div>
+              </div>
+            </div>
+          `;
+        } else {
+          html += `
+            <div class="message-row theirs">
+              <img class="msg-avatar" src="${avatar}" alt="" onerror="this.src='https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/default-avatar.png'" />
+              <div class="msg-content-wrapper">
+                <div class="msg-sender-name">${escapeHtml(msg.senderName || 'Ai đó')}</div>
+                <div class="msg-meta">${timeStr}</div>
+                <div class="message-bubble">${escapeHtml(msg.text)}</div>
+              </div>
+            </div>
+          `;
+        }
+      });
+      messagesContainer.innerHTML = html;
+    }
+
+    function escapeHtml(text) {
+      if (!text) return '';
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    // ============================================================
+    // RENDER CONVERSATION LIST
+    // ============================================================
+    function renderConversationList() {
+      if (!currentUser) return;
+      let html = '';
+      // Group conversation
+      const groupUnread = unreadCounts['group'] || 0;
+      const groupLastMsg = lastMessageCache['group'];
+      const groupPreview = groupLastMsg ? `${groupLastMsg.senderName || 'Ai đó'}: ${groupLastMsg.text}` : 'Bắt đầu trò chuyện...';
+      const isGroupActive = currentConversation.id === 'group';
+      html += `
+        <div class="conv-item ${isGroupActive ? 'active' : ''}" data-type="group" data-id="group">
+          <div class="avatar group-avatar">N</div>
+          <div class="conv-info">
+            <div class="conv-name">Phòng Chat Chung</div>
+            <div class="conv-preview">${escapeHtml(groupPreview)}</div>
+          </div>
+          <div class="unread-dot ${groupUnread > 0 ? 'show' : ''}"></div>
+        </div>
+      `;
+      // Individual users
+      activeUsers.forEach((user) => {
+        const convId = getConversationId(currentUser.uid, user.uid);
+        const unread = unreadCounts[convId] || 0;
+        const lastMsg = lastMessageCache[convId];
+        const preview = lastMsg ? lastMsg.text : 'Bắt đầu trò chuyện...';
+        const isActive = currentConversation.id === convId;
+        const avatar = user.photoURL || 'https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/default-avatar.png';
+        html += `
+          <div class="conv-item ${isActive ? 'active' : ''}" data-type="private" data-id="${convId}" data-uid="${user.uid}" data-name="${escapeHtml(user.displayName)}" data-avatar="${avatar}">
+            <img class="avatar" src="${avatar}" alt="" onerror="this.src='https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/default-avatar.png'" />
+            <div class="conv-info">
+              <div class="conv-name">${escapeHtml(user.displayName)}</div>
+              <div class="conv-preview">${escapeHtml(preview)}</div>
+            </div>
+            <div class="unread-dot ${unread > 0 ? 'show' : ''}"></div>
+          </div>
+        `;
+      });
+      conversationList.innerHTML = html;
+      // Attach click handlers
+      conversationList.querySelectorAll('.conv-item').forEach((el) => {
+        el.addEventListener('click', () => {
+          const type = el.dataset.type;
+          const id = el.dataset.id;
+          if (type === 'group') {
+            selectConversation('group', 'group', 'Phòng Chat Chung', null);
+          } else {
+            const uid = el.dataset.uid;
+            const name = el.dataset.name;
+            const avatar = el.dataset.avatar;
+            selectConversation('private', id, name, uid, avatar);
+          }
+        });
+      });
+    }
+
+    // ============================================================
+    // CONVERSATION ID HELPER
+    // ============================================================
+    function getConversationId(uid1, uid2) {
+      return [uid1, uid2].sort().join('_');
+    }
+
+    // ============================================================
+    // SEND MESSAGE
+    // ============================================================
+    async function sendMessage() {
+      if (isSending) return;
+      const text = messageInput.value.trim();
+      if (!text || !currentUser) return;
+      isSending = true;
+      btnSend.disabled = true;
+      messageInput.disabled = true;
+      try {
+        let conversationId;
+        if (currentConversation.type === 'group') {
+          conversationId = 'group';
+        } else {
+          conversationId = currentConversation.id;
+        }
+        await addDoc(collection(db, 'messages'), {
+          conversationId,
+          senderId: currentUser.uid,
+          senderName: currentUserData.displayName || currentUser.email,
+          senderAvatar: currentUserData.photoURL || '',
+          text,
+          createdAt: serverTimestamp()
+        });
+        messageInput.value = '';
+      } catch (err) {
+        console.error('Send message error:', err);
+        alert('Không thể gửi tin nhắn. Vui lòng thử lại.');
+      } finally {
+        isSending = false;
+        btnSend.disabled = false;
+        messageInput.disabled = false;
+        messageInput.focus();
+      }
+    }
+
+    // ============================================================
+    // SEND BUTTON & ENTER KEY
+    // ============================================================
+    btnSend.addEventListener('click', sendMessage);
+    messageInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+      }
+    });
+
+    // ============================================================
+    // LISTEN FOR PRIVATE MESSAGE NOTIFICATIONS (GLOBAL)
+    // ============================================================
+    function setupPrivateMessageListeners() {
+      // We listen to all recent messages and filter for our uid
+      const messagesRef = collection(db, 'messages');
+      const q = query(messagesRef, orderBy('createdAt', 'desc'), limit(50));
+      onSnapshot(q, (snapshot) => {
+        snapshot.docChanges().forEach((change) => {
+          if (change.type === 'added') {
+            const msg = change.doc.data();
+            if (!msg.senderId || msg.senderId === currentUser?.uid) return;
+            const convId = msg.conversationId;
+            // Skip group (handled separately)
+            if (convId === 'group') return;
+            // Check if this conversation involves us
+            const parts = convId.split('_');
+            if (!parts.includes(currentUser.uid)) return;
+            // This is a private message for us
+            lastMessageCache[convId] = msg;
+            if (currentConversation.id !== convId) {
+              if (!unreadCounts[convId]) unreadCounts[convId] = 0;
+              unreadCounts[convId]++;
+              playNotificationSound();
+              updateTitle();
+              renderConversationList();
+              showDesktopNotification(msg.senderName || 'Tin nhắn mới', msg.text, msg.senderAvatar);
+            } else {
+              // Active conversation - mark read
+              if (unreadCounts[convId]) {
+                unreadCounts[convId] = 0;
+                updateTitle();
+                renderConversationList();
+              }
+            }
+          }
+        });
+      }, (error) => {
+        console.warn('Private message listener error:', error);
+      });
+    }
+
+    // ============================================================
+    // INIT PRIVATE LISTENERS WHEN USER LOGS IN
+    // ============================================================
+    const originalOnAuth = onAuthStateChanged;
+    // We already have onAuthStateChanged, so we extend it
+    // Actually we'll just call setupPrivateMessageListeners inside the auth handler
+    // But since we can't easily modify the existing handler, we'll add a separate observer
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        setTimeout(() => {
+          setupPrivateMessageListeners();
+        }, 1500);
+      }
+    });
+
+    // ============================================================
+    // CLEANUP ON PAGE UNLOAD
+    // ============================================================
+    window.addEventListener('beforeunload', () => {
+      if (currentUser) {
+        updateDoc(doc(db, 'users', currentUser.uid), {
+          lastSeen: serverTimestamp()
+        }).catch(() => {});
+      }
+    });
+
+    // ============================================================
+    // KEYBOARD SHORTCUT: ESC to close
+    // ============================================================
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        messageInput.blur();
+      }
+    });
+
+    // ============================================================
+    // INITIAL TITLE
+    // ============================================================
+    document.title = 'ĐỘI NARUTO CHAT';
+    updateNotifyButton();
+
+    // ============================================================
+    // HANDLE VISIBILITY CHANGE (mark read when returning)
+    // ============================================================
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && currentConversation.id) {
+        if (unreadCounts[currentConversation.id]) {
+          unreadCounts[currentConversation.id] = 0;
+          updateTitle();
+          renderConversationList();
+        }
+      }
+    });
+
+    // ============================================================
+    // PERIODIC TITLE UPDATE
+    // ============================================================
+    titleInterval = setInterval(() => {
+      updateTitle();
+    }, 2000);
+
+    console.log('ĐỘI NARUTO CHAT - Khởi tạo thành công');
+  </script>
+</body>
+</html>
